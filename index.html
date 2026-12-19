@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ALpeno Menu</title>
+<meta name="claude:search" content="A restaurant menu shown as a digital flipbook with page-turn animation. Visitors drag a page corner or use arrow buttons to flip through menu pages, open a strip of page thumbnails, or go fullscreen. Green branded background with slowly floating swirl shapes. Similar to a FlipHTML5 or Issuu page-flip catalog.">
+
+<meta name="description" content="منيو ALpeno 2026">
+<meta name="theme-color" content="#339353">
+<link rel="preload" as="image" href="p01.webp">
+<style>
+:root{--g:#339353;--gd:#25713f;--gl:#bfe0c9;--o:#ec6a35}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--g);color:#fff;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+
+/* ===== animated brand background ===== */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#3aa35d 0%,var(--g) 45%,var(--gd) 100%)}
+.bg:before{content:"";position:absolute;inset:-50px;background-image:radial-gradient(rgba(255,255,255,.13) 1.3px,transparent 1.6px);background-size:22px 22px;animation:dots 18s linear infinite}
+@keyframes dots{to{transform:translate(22px,22px)}}
+.sw{position:absolute;fill:none;stroke-linecap:round;will-change:transform}
+.sw path{stroke:rgba(255,255,255,.09);stroke-width:34}
+.sw path.s{stroke:rgba(191,224,201,.13);transform:translate(10px,10px)}
+.sw.a{width:520px;left:-140px;bottom:-170px;animation:fl1 16s ease-in-out infinite}
+.sw.b{width:420px;right:-120px;top:-110px;animation:fl2 19s ease-in-out infinite}
+.sw.c{width:300px;right:8%;bottom:-120px;animation:fl3 22s ease-in-out infinite}
+.sw.d{width:240px;left:6%;top:-90px;animation:fl2 25s ease-in-out infinite reverse}
+@keyframes fl1{50%{transform:translate(40px,-30px) rotate(14deg)}}
+@keyframes fl2{50%{transform:translate(-30px,35px) rotate(-18deg)}}
+@keyframes fl3{0%,100%{transform:rotate(0)}50%{transform:translateY(-40px) rotate(25deg)}}
+.blob{position:absolute;width:46vmax;height:46vmax;border-radius:50%;background:radial-gradient(circle,rgba(236,106,53,.22),transparent 65%);filter:blur(10px);animation:blob 20s ease-in-out infinite}
+@keyframes blob{0%,100%{transform:translate(-30vw,30vh)}50%{transform:translate(60vw,-10vh)}}
+
+/* ===== layout ===== */
+header,.bar,main{position:relative;z-index:1}
+header{display:flex;align-items:center;justify-content:center;padding:14px 16px 4px;padding-top:max(14px,env(safe-area-inset-top))}
+header img{height:30px;width:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.15))}
+main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px 12px}
+#book{margin:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.35))}
+.page{background:#fff;overflow:hidden}
+.page img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none}
+
+/* loader */
+#load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .4s}
+#load i{width:42px;height:42px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#load.hide{opacity:0;pointer-events:none}
+
+/* ===== toolbar ===== */
+.bar{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px 14px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+.bar button{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .2s,transform .15s}
+.bar button:hover{background:rgba(255,255,255,.28)}
+.bar button:active{transform:scale(.92)}
+.bar button.main{background:#fff;color:var(--g)}
+.bar svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#num{min-width:74px;text-align:center;font-weight:700;font-size:15px;letter-spacing:.5px;background:rgba(0,0,0,.15);border-radius:22px;padding:11px 12px}
+
+/* thumbnails drawer */
+#thumbs{position:fixed;z-index:5;left:0;right:0;bottom:0;background:rgba(20,70,38,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:14px 14px max(14px,env(safe-area-inset-bottom));display:flex;gap:10px;overflow-x:auto;transform:translateY(110%);transition:transform .35s cubic-bezier(.2,.8,.2,1);scroll-snap-type:x mandatory}
+#thumbs.open{transform:none}
+#thumbs button{flex:0 0 auto;border:2px solid transparent;border-radius:6px;padding:0;background:none;cursor:pointer;scroll-snap-align:center;position:relative}
+#thumbs button.on{border-color:var(--o)}
+#thumbs img{width:76px;height:107px;display:block;border-radius:4px;background:#fff}
+#thumbs span{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);background:var(--g);font-size:11px;font-weight:700;border-radius:8px;padding:1px 6px}
+
+.hint{position:fixed;z-index:4;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(0,0,0,.45);padding:8px 16px;border-radius:20px;font-size:14px;animation:hint 4s 1.2s forwards;opacity:0;pointer-events:none;white-space:nowrap}
+@keyframes hint{10%,80%{opacity:1}100%{opacity:0}}
+
+@media (prefers-reduced-motion:reduce){.bg *,.bg:before{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="blob"></div>
+  <!-- swirl shapes inspired by the ALpeno pattern -->
+  <svg class="sw a" viewBox="0 0 300 300"><path class="s" d="M150 280a120 120 0 1 1 120-120c0 40-30 70-70 70s-55-30-55-55 20-40 40-40"/><path d="M150 280a120 120 0 1 1 120-120c0 40-30 70-70 70s-55-30-55-55 20-40 40-40"/></svg>
+  <svg class="sw b" viewBox="0 0 300 300"><path class="s" d="M40 60h60c40 0 40 60 0 60H70c-45 0-45 70 0 70h120c50 0 60-60 20-80"/><path d="M40 60h60c40 0 40 60 0 60H70c-45 0-45 70 0 70h120c50 0 60-60 20-80"/></svg>
+  <svg class="sw c" viewBox="0 0 300 300"><path class="s" d="M150 270a110 110 0 1 1 110-110v40h-60v-40a50 50 0 1 0-50 50"/><path d="M150 270a110 110 0 1 1 110-110v40h-60v-40a50 50 0 1 0-50 50"/></svg>
+  <svg class="sw d" viewBox="0 0 300 300"><path class="s" d="M150 270a110 110 0 1 1 110-110c0 35-25 60-60 60"/><path d="M150 270a110 110 0 1 1 110-110c0 35-25 60-60 60"/></svg>
+</div>
+
+<header><img src="logo.png" alt="ALpeno" width="137" height="30"></header>
+
+<main>
+  <div id="load"><i></i><b>ALpeno</b></div>
+  <div id="book"></div>
+</main>
+
+<nav class="bar">
+  <button id="first" aria-label="الغلاف"><svg viewBox="0 0 24 24"><path d="M18 17l-5-5 5-5M11 17l-5-5 5-5"/></svg></button>
+  <button id="prev" aria-label="السابق"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <div id="num">1 / 16</div>
+  <button id="next" class="main" aria-label="التالي"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+  <button id="grid" aria-label="كل الصفحات"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button>
+  <button id="fs" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</nav>
+
+<div id="thumbs"></div>
+<div class="hint">اسحب طرف الصفحة أو استخدم الأسهم للتقليب</div>
+
+<script src="flip.js"></script>
+<script>
+(function(){
+  var N = 16, pad = function(n){return (n<10?'0':'')+n};
+  var book = document.getElementById('book'), thumbs = document.getElementById('thumbs');
+
+  for (var i=1;i<=N;i++){
+    var d=document.createElement('div'); d.className='page';
+    d.setAttribute('data-density', (i===1||i===N)?'hard':'soft');
+    var im=new Image(); im.src='p'+pad(i)+'.webp'; im.alt='صفحة '+i; im.decoding='async';
+    if(i>3) im.loading='lazy';
+    d.appendChild(im); book.appendChild(d);
+
+    var t=document.createElement('button'); t.dataset.p=i-1;
+    t.innerHTML='<img loading="lazy" src="t'+pad(i)+'.webp" alt=""><span>'+i+'</span>';
+    thumbs.appendChild(t);
+  }
+
+  // fit the book into the free space (A4 ratio)
+  var main=document.querySelector('main');
+  function dims(){
+    var W=main.clientWidth-24, H=main.clientHeight-20, r=1.4142;
+    var two = W > H*1.05 && W>=700;           // spread on wide screens
+    var pw = Math.min(two? W/2 : W, H/r);
+    return {w:Math.floor(pw), h:Math.floor(pw*r)};
+  }
+  var s=dims();
+  var pf=new St.PageFlip(book,{
+    width:s.w, height:s.h, size:'stretch',
+    minWidth:200, maxWidth:900, minHeight:283, maxHeight:1273,
+    showCover:true, usePortrait:true, mobileScrollSupport:false,
+    maxShadowOpacity:.5, flippingTime:700, drawShadow:true, autoSize:true
+  });
+  pf.loadFromHTML(document.querySelectorAll('.page'));
+
+  var num=document.getElementById('num');
+  function upd(){
+    var p=pf.getCurrentPageIndex(), o=pf.getOrientation();
+    var txt = (o==='landscape' && p>0 && p<N-1) ? (p+1)+'-'+(p+2) : (p+1);
+    num.textContent = txt+' / '+N;
+    [].forEach.call(thumbs.children,function(b,k){b.classList.toggle('on',k===p||(o==='landscape'&&k===p+1&&p>0))});
+  }
+  pf.on('flip',upd); pf.on('changeOrientation',upd); upd();
+
+  // size to container (library uses parent width)
+  function fit(){var d=dims();book.style.width=(pf.getOrientation()==='landscape'?d.w*2:d.w)+'px';book.style.height=d.h+'px';}
+  pf.on('changeOrientation',fit); fit();
+  addEventListener('resize',function(){fit();pf.update&&pf.update();});
+
+  document.getElementById('next').onclick=function(){pf.flipNext()};
+  document.getElementById('prev').onclick=function(){pf.flipPrev()};
+  document.getElementById('first').onclick=function(){pf.flip(0)};
+  document.getElementById('grid').onclick=function(e){e.stopPropagation();thumbs.classList.toggle('open')};
+  thumbs.onclick=function(e){var b=e.target.closest('button');if(b){pf.flip(+b.dataset.p);thumbs.classList.remove('open')}};
+  document.addEventListener('click',function(e){if(!thumbs.contains(e.target))thumbs.classList.remove('open')});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight')pf.flipNext(); if(e.key==='ArrowLeft')pf.flipPrev();
+    if(e.key==='Escape')thumbs.classList.remove('open');
+  });
+  document.getElementById('fs').onclick=function(){
+    var de=document.documentElement;
+    if(!document.fullscreenElement){(de.requestFullscreen||de.webkitRequestFullscreen||function(){}).call(de)}
+    else document.exitFullscreen();
+  };
+
+  var first=book.querySelector('img');
+  function done(){document.getElementById('load').classList.add('hide')}
+  first.complete?done():(first.onload=done,first.onerror=done); setTimeout(done,3000);
+})();
+</script>
+</body>
+</html>
